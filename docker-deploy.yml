@@ -1,0 +1,77 @@
+services:
+  nginx:
+    image: nginx:latest
+    env_file:
+      - ./current/.env
+    volumes:
+      - ./volumes/logs/nginx:/var/log/nginx
+      - ./current/dockerfiles/nginx/conf.d:/etc/nginx/conf.d
+      - ./current/dockerfiles/nginx/snippets:/etc/nginx/snippets
+      - ./current:/var/www/html
+      - ./shared/public/uploads:/var/www/html/public/uploads
+    environment: # 配合 nginx-proxy 自動建立反向代理用
+      - VIRTUAL_HOST=${APP_HOST}
+      - LETSENCRYPT_HOST=${APP_HOST}
+    networks:
+      - nginx-proxy
+      - default
+    depends_on:
+      - web
+      - phpmyadmin
+    restart: always
+
+  phpmyadmin:
+    image: docker-registry.muki001.com/phpmyadmin:latest
+    env_file:
+      - ./current/.env
+    environment:
+      PMA_HOST: mariadb
+      PMA_PORT: 3306
+    networks:
+      - default
+    restart: always
+
+  web:
+    image: gitlab-registry.muki001.com/docker-factory/fpm-nginx:php83-v1.0
+    env_file:
+      - ./current/.env
+    volumes:
+      - ./current:/var/www/html
+      - ./volumes/logs/php:/var/log/php  # ← 掛載 PHP-FPM log 目錄
+      - ./shared/public/uploads:/var/www/html/public/uploads
+      - ./shared/storage:/var/www/html/storage
+    networks:
+      - default
+    depends_on:
+      - mariadb
+      - redis
+    restart: always
+
+  mariadb:
+    image: mariadb:10.3.39
+    env_file:
+      - ./current/.env
+    volumes:
+      - ./volumes/data/mysql:/var/lib/mysql
+    environment:
+      MYSQL_ROOT_PASSWORD: ${DB_PASSWORD}
+      MYSQL_DATABASE: ${DB_DATABASE}
+      MYSQL_USER: ${DB_USERNAME}
+      MYSQL_PASSWORD: ${DB_PASSWORD}
+    networks:
+      - default
+    restart: always
+
+  redis:
+    image: redis:latest
+    volumes:
+      - ./volumes/data/redis:/data
+    networks:
+      - default
+    restart: always
+
+networks:
+  nginx-proxy:
+    external: true
+  default:
+    driver: bridge

@@ -1,0 +1,52 @@
+services:
+  nginx:
+    image: nginx:latest
+    ports:
+      - ${APP_PORT}:80
+    volumes:
+      - ./volumes/logs/nginx:/var/log/nginx
+      - ./dockerfiles/nginx/conf.d:/etc/nginx/conf.d
+      - ./dockerfiles/nginx/snippets:/etc/nginx/snippets
+      - ./:/var/www/html
+    depends_on:
+      - web
+      - phpmyadmin
+    restart: always
+
+  phpmyadmin:
+    image: docker-registry.muki001.com/phpmyadmin:latest
+    environment:
+      PMA_HOST: mariadb
+      PMA_PORT: 3306
+    restart: always
+
+  web:
+    image: gitlab-registry.muki001.com/docker-factory/fpm-nginx:php83-v1.2
+    volumes:
+      - ./:/var/www/html
+      - ./volumes/logs/php:/var/log/php  # ← 掛載 PHP-FPM log 目錄
+    depends_on:
+      - mariadb
+      - redis
+    restart: always
+
+  mariadb:
+    image: mariadb:10.3.39
+    volumes:
+      - ./volumes/data/mysql:/var/lib/mysql
+    environment:
+      MYSQL_ROOT_PASSWORD: ${DB_PASSWORD}
+      MYSQL_DATABASE: ${DB_DATABASE}
+      MYSQL_USER: ${DB_USERNAME}
+      MYSQL_PASSWORD: ${DB_PASSWORD}
+    networks:
+      - default
+    restart: always
+
+  redis:
+    image: redis:latest
+    volumes:
+      - ./volumes/data/redis:/data
+    networks:
+      - default
+    restart: always
