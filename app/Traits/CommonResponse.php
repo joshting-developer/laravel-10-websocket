@@ -3,6 +3,7 @@
 namespace App\Traits;
 
 use Illuminate\Http\JsonResponse;
+use Illuminate\Pagination\LengthAwarePaginator;
 
 /**
  * 共用回傳特徵
@@ -23,6 +24,19 @@ trait CommonResponse {
         $custom_code = $custom_code ?? $code;
 
         return response()->json($this->buildResponseConstruct($data, $custom_code, $message), $code);
+    }
+
+    protected function responsePaginate(LengthAwarePaginator $data, int $code = 200, string $message = ''): JsonResponse
+    {
+        return $this->commonResponse(
+            [
+                'data'        => $data->getCollection(),
+                'total'       => $data->total(),
+                'currentPage' => $data->currentPage(),
+                'perPage'     => $data->perPage(),
+                'lastPage'    => $data->lastPage()
+            ]
+        );
     }
 
     /**

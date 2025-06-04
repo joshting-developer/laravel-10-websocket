@@ -1,5 +1,6 @@
 <?php
 
+use App\Modules\ChatRoom\Models\ChatUser;
 use Illuminate\Support\Facades\Broadcast;
 
 /*
@@ -17,6 +18,9 @@ Broadcast::channel('global', function () {
     return true; // 任何人都能訂閱
 });
 
-Broadcast::channel('chat-room.{userId}', function ($user, $userId) {
-    return (int) $user->id === (int) $userId;
+Broadcast::channel('chat.{chat_uuid}', function ($user, $chat_uuid) {
+    return ChatUser::query()
+        ->where('user_id', $user->id)
+        ->whereHas('chat', fn ($query) => $query->where('uuid', $chat_uuid))
+        ->exists();
 });

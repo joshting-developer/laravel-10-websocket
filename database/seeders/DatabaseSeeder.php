@@ -22,6 +22,22 @@ class DatabaseSeeder extends Seeder
         //     'email' => 'test@example.com',
         // ]);
 
-        User::factory()->create(['account' => 'admin', 'password' => Hash::make('password')]);
+        $admin = User::factory()->make(
+            [
+                'account' => 'admin',
+                'password' => Hash::make('password')
+            ]
+        );
+
+        User::query()->firstOrCreate(
+            [
+                'account' => 'admin',
+            ],
+            [
+                ...$admin->toArray()
+            ]
+        );
+
+        // User::factory(10)->create(['password' => Hash::make('password')]);
     }
 }

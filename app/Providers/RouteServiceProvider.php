@@ -31,10 +31,7 @@ class RouteServiceProvider extends ServiceProvider
         $this->routes(function () {
             Route::middleware(['api', 'auth:api'])
                 ->prefix('api')
-                ->group([
-                    base_path('routes/api.php'),
-                    base_path('routes/websocket.php')
-                ]);
+                ->group(base_path('routes/api.php'));
 
             Route::middleware('web')
                 ->group(base_path('routes/web.php'));

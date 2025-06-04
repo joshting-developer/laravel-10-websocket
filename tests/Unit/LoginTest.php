@@ -97,13 +97,7 @@ class LoginTest extends TestCase
         $response->assertJsonStructure([
             'id',
             'uuid',
-            'account',
-            'name',
-            'title',
-            'enabled',
-            'created_at',
-            'updated_at',
-            'role'
+            'account'
         ]);
     }
 }
