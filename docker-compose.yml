@@ -13,15 +13,8 @@ services:
       - phpmyadmin
     restart: always
 
-  phpmyadmin:
-    image: docker-registry.muki001.com/phpmyadmin:latest
-    environment:
-      PMA_HOST: mariadb
-      PMA_PORT: 3306
-    restart: always
-
   web:
-    image: gitlab-registry.muki001.com/docker-factory/fpm-nginx:php83-v1.4
+    image: joshting1999/nginx-fpm:v1.0
     volumes:
       - ./:/var/www/html
       - ./volumes/logs/php:/var/log/php  # ← 掛載 PHP-FPM log 目錄
