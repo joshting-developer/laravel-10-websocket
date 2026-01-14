@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <script src="https://unpkg.com/vue@3/dist/vue.global.prod.js"></script>
     <meta charset="UTF-8">
@@ -18,12 +19,31 @@
 
 
     <style>
-        body { font-family: sans-serif; background: #f0f0f0; margin: 0; padding: 20px; }
-        #messages { background: #fff; padding: 10px; height: 400px; overflow-y: scroll; border: 1px solid #ccc; }
-        .message { margin: 5px 0; }
-        .message img { max-width: 200px; }
+        body {
+            font-family: sans-serif;
+            background: #f0f0f0;
+            margin: 0;
+            padding: 20px;
+        }
+
+        #messages {
+            background: #fff;
+            padding: 10px;
+            height: 400px;
+            overflow-y: scroll;
+            border: 1px solid #ccc;
+        }
+
+        .message {
+            margin: 5px 0;
+        }
+
+        .message img {
+            max-width: 200px;
+        }
     </style>
 </head>
+
 <body>
     <div id="app">
         <h1>Hello, @{{ name }}</h1>
@@ -36,22 +56,18 @@
 
         <div v-if="auth.token">
             <el-tabs v-model="websocket.current_channel" class="demo-tabs" @tab-click="handleChangeTab">
-                <el-tab-pane
-                    v-for="(chat, index) in websocket.chats"
-                    :key="chat.uuid || index"
-                    :label="chat.uuid"
-                    :name="chat.uuid"
-                >
+                <el-tab-pane v-for="(chat, index) in websocket.chats" :key="chat.uuid || index" :label="chat.uuid"
+                    :name="chat.uuid">
                     <div>聊天室內容：@{{ chat.name }}</div>
                     <div class="chat-messages" style="height: 400px;">
-                        <div 
-                            v-for="(message, key) in chat.messages"
-                            :key="key"
-                            class="message-wrapper"
-                            :style="{ display: 'flex', justifyContent: message.sender.uuid === auth.user.uuid ? 'flex-end' : 'flex-start' }"
-                            >
+                        <div v-for="(message, key) in chat.messages" :key="key" class="message-wrapper"
+                            :style="{
+                                display: 'flex',
+                                justifyContent: message.sender.uuid === auth.user.uuid ? 'flex-end' : 'flex-start'
+                            }">
                             <div v-if="message.type === 'image'">
-                                <img :src="message.file.url" style="width: 60px; height: 60px;" @click="openFull(message.file.url)" />
+                                <img :src="message.file.url" style="width: 60px; height: 60px;"
+                                    @click="openFull(message.file.url)" />
                             </div>
                             <div v-else-if="message.type === 'file'" @click="handleDownload(message.file.download_url)">
                                 (點擊下載檔案 @{{ message.file.name }})
@@ -64,12 +80,8 @@
 
                     <input v-model="websocket.content" type="text" placeholder="content"><br>
 
-                    <el-upload
-                        v-model:file-list="fileList"
-                        class="upload-demo"
-                        :limit="1"
-                        :auto-upload="false"
-                    >
+                    <el-upload v-model:file-list="fileList" class="upload-demo" :limit="1"
+                        :auto-upload="false">
                         <el-button type="primary">Click to upload</el-button>
                     </el-upload>
                     <el-button type="success" @click="send">發送訊息</el-button>
@@ -79,7 +91,9 @@
     </div>
 
     <script>
-        const { createApp } = Vue
+        const {
+            createApp
+        } = Vue
 
         createApp({
             mounted() {
@@ -118,7 +132,7 @@
                         const data = await response.json();
 
                         this.auth.token = data.access_token;
-                        this.auth.user =  data.user;
+                        this.auth.user = data.user;
                         this.initEcho();
 
                         this.getChats();
@@ -128,13 +142,13 @@
                 },
                 async getChats() {
                     const response = await fetch('/api/chat-room', {
-                            method: 'GET',
-                            headers: {
-                                'Content-Type': 'application/json',
-                                'Accept': 'application/json',
-                                'Authorization': `Bearer ${this.auth.token}`
-                            },
-                        });
+                        method: 'GET',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'Accept': 'application/json',
+                            'Authorization': `Bearer ${this.auth.token}`
+                        },
+                    });
 
                     const data = await response.json();
 
@@ -147,7 +161,7 @@
                     window.Echo = new window.Echo.default({
                         broadcaster: 'pusher',
                         key: 'mykey', // 跟 Laravel 中一致就行
-                        wsHost: '192.168.0.109',  // 改為你的 Soketi 伺服器
+                        wsHost: '127.0.0.1', // 改為你的 Soketi 伺服器
                         wsPort: 6001,
                         wssPort: 6001,
                         forceTLS: false,
@@ -178,7 +192,7 @@
                         await fetch('/api/chat-room/' + this.websocket.current_channel + '/message', {
                             method: 'POST',
                             headers: {
-                            Authorization: `Bearer ${this.auth.token}`
+                                Authorization: `Bearer ${this.auth.token}`
                             },
                             body: formData
                         });
@@ -188,11 +202,11 @@
                         this.fileList = [];
 
                     } catch (error) {
-                    console.error('發送失敗', error);
+                        console.error('發送失敗', error);
                     }
                 },
                 async subscriptPrivateChannel(channel_uuid) {
-                    this.websocket.echo.private('chat.'+ channel_uuid).listen('.ChatEvent', (e) => {
+                    this.websocket.echo.private('chat.' + channel_uuid).listen('.ChatEvent', (e) => {
                         console.log('收到事件:', e);
 
                         const chat = this.websocket.chats.find(c => c.uuid === e.chat.uuid);
@@ -202,7 +216,9 @@
                         }
                     });
                 },
-                async handleChangeTab({ props }) {
+                async handleChangeTab({
+                    props
+                }) {
                     const chat_uuid = props.name;
 
                     const chat = this.websocket.chats.find(c => c.uuid === chat_uuid);
@@ -212,13 +228,13 @@
                     }
 
                     const response = await fetch('/api/chat-room/' + chat_uuid + '/message', {
-                            method: 'GET',
-                            headers: {
-                                'Content-Type': 'application/json',
-                                'Accept': 'application/json',
-                                'Authorization': `Bearer ${this.auth.token}`
-                            },
-                        });
+                        method: 'GET',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'Accept': 'application/json',
+                            'Authorization': `Bearer ${this.auth.token}`
+                        },
+                    });
 
                     const data = await response.json();
 
@@ -248,7 +264,7 @@
                 async handleDownload(url) {
                     const response = await fetch(url, {
                         headers: {
-                        Authorization: `Bearer ${this.auth.token}`
+                            Authorization: `Bearer ${this.auth.token}`
                         }
                     });
 
@@ -259,9 +275,9 @@
 
                     if (contentDisposition && contentDisposition.includes('filename=')) {
                         filename = contentDisposition
-                        .split('filename=')[1]
-                        .replace(/"/g, '')
-                        .trim();
+                            .split('filename=')[1]
+                            .replace(/"/g, '')
+                            .trim();
                     }
 
                     const blobUrl = window.URL.createObjectURL(blob);
@@ -285,14 +301,16 @@
         }).use(ElementPlus).mount('#app')
     </script>
 </body>
+
 </html>
 <style>
-    .demo-tabs > .el-tabs__content {
-    padding: 32px;
-    color: #6b778c;
-    font-size: 32px;
-    font-weight: 600;
+    .demo-tabs>.el-tabs__content {
+        padding: 32px;
+        color: #6b778c;
+        font-size: 32px;
+        font-weight: 600;
     }
+
     .chat-messages {
         max-height: 400px;
         overflow-y: auto;
@@ -301,5 +319,4 @@
         border: 1px solid #ccc;
         border-radius: 4px;
     }
-
 </style>

@@ -34,7 +34,7 @@ class DatabaseSeeder extends Seeder
                 'account' => 'admin',
             ],
             [
-                ...$admin->toArray()
+                'password' => Hash::make('password')
             ]
         );
 

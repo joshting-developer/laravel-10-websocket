@@ -10,7 +10,6 @@ services:
       - ./:/var/www/html
     depends_on:
       - web
-      - phpmyadmin
     restart: always
 
   web:
